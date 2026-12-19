@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "PCIU Strangers - anonymous random 1-to-1 text chat",
   "main": "server.js",
+  "engines": { "node": ">=18" },
   "scripts": { "start": "node server.js" },
   "dependencies": { "express": "^4.19.2", "socket.io": "^4.7.5" }
 }

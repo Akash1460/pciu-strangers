@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pciu-strangers
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -15,4 +15,4 @@ Run only ONE instance (matching queue is in memory). reports/bans are saved in d
 ## Notes
 - Chats are never stored on the server; only the last 30 messages of a reported chat are kept for review.
 - 3 reports in 24h => automatic 24h ban (device id + IP). Admin can ban 24h / 7 days manually.
-- Edit interests list in public/index.html (PRESETS) and departments in the <select id="dept">.
+- Edit interests list in index.html (PRESETS) and departments in the <select id="dept">.

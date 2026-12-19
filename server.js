@@ -183,7 +183,7 @@ function adminAuth(req, res, next) {
   if (pw === ADMIN_PASSWORD) return next();
   res.set('WWW-Authenticate', 'Basic realm="PCIU Strangers Admin"').status(401).send('Login required');
 }
-app.get('/admin', adminAuth, (req, res) => res.sendFile(path.join(__dirname, 'private', 'admin.html')));
+app.get('/admin', adminAuth, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/admin/api/reports', adminAuth, (req, res) => {
   res.json({ reports: [...store.reports].reverse().slice(0, 200), bans: store.bans });
 });
@@ -200,5 +200,7 @@ app.post('/admin/api/resolve', adminAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.get('/healthz', (req, res) => res.send('ok'));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/logo.png', (req, res) => res.sendFile(path.join(__dirname, 'logo.png')));
 server.listen(PORT, () => console.log('PCIU Strangers running on http://localhost:' + PORT));

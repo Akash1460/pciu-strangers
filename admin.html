@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCIU Strangers: moderation</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f1f3fa;color:#141a3d;margin:0;padding:20px}
+h1{margin:0 0 4px}.sub{color:#6a7094;margin-bottom:18px}
+.r{background:#fff;border:1px solid #dde1f0;border-radius:14px;padding:14px;margin-bottom:12px}
+.r.resolved{opacity:.55}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tag{background:#dc3a3f;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.id{font-family:ui-monospace,monospace;font-size:12px;color:#6a7094}
+.log{background:#f1f3fa;border-radius:10px;padding:8px 10px;max-height:220px;overflow:auto;font-size:14px}
+.log div{margin:3px 0}.log .bad{color:#dc3a3f;font-weight:600}
+button{border:0;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;margin-right:6px;margin-top:10px}
+.ban{background:#25348f;color:#fff}.ok{background:#e4e8f6}
+</style></head><body>
+<h1>Moderation</h1><div class="sub">Newest reports first. "Reported" is the person who was reported.</div>
+<div id="list"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const d=await (await fetch('/admin/api/reports')).json();
+  const L=document.getElementById('list');
+  if(!d.reports.length){L.innerHTML='<p>No reports yet.</p>';return}
+  L.innerHTML=d.reports.map(r=>`<div class="r ${r.status}">
+    <div class="top"><span class="tag">${esc(r.reason)}</span><span>${new Date(r.time).toLocaleString()}</span><span class="id">reported: ${esc(r.reported.slice(0,8))} · ${esc(r.reportedIp)}</span></div>
+    <div class="log">${r.messages.map(m=>`<div class="${m.from===r.reported?'bad':''}">${m.from===r.reported?'Reported':'Reporter'}: ${esc(m.text)}</div>`).join('')||'No messages'}</div>
+    <button class="ban" onclick="ban('${esc(r.reported)}','${esc(r.reportedIp)}')">Ban 24h</button>
+    <button class="ban" onclick="ban('${esc(r.reported)}','${esc(r.reportedIp)}',168)">Ban 7 days</button>
+    ${r.status==='open'?`<button class="ok" onclick="resolve('${r.id}')">Mark resolved</button>`:''}
+  </div>`).join('');
+}
+async function post(u,b){await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});load()}
+const ban=(clientId,ip,hours=24)=>post('/admin/api/ban',{clientId,ip,hours});
+const resolve=id=>post('/admin/api/resolve',{id});
+load();setInterval(load,15000);
+</script></body></html>
